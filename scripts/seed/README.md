@@ -28,6 +28,9 @@ python scripts/seed/seed.py --api https://<api-host> --dry-run     # 페이지 �
 | bombom | 봄·봄 (발췌) | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/봄봄) | PD-old-70 |
 | nalgae | 날개 (발췌) | 이상 (1937) | [위키문헌](https://ko.wikisource.org/wiki/날개) | PD-old-70 |
 | memil | 메밀꽃 필 무렵 (발췌) | 이효석 (1942) | [위키문헌](https://ko.wikisource.org/wiki/메밀꽃_필_무렵) | PD-old-70 |
+| hyeokmyeong | 조선혁명선언 (발췌) | 신채호 (1936) | [위키문헌](https://ko.wikisource.org/wiki/조선혁명선언) | PD-old-70 |
+| readymade | 레디메이드 인생 (발췌) | 채만식 (1950) | [위키문헌](https://ko.wikisource.org/wiki/레디메이드_인생) | PD-old-70 |
+| nauisowon | 나의 소원 (발췌) | 김구 (1949) | [위키문헌](https://ko.wikisource.org/wiki/백범일지) (백범일지 부록) | PD-old-50 |
 
 한국 저작권법은 저작자 사후 70년까지 보호하므로, 위 저자는 모두 사후 70년이 지났습니다.
 "발췌"는 앞부분 8쪽만 등록한 것입니다. 원문은 위키문헌의 현대어/원문 병기 판본에서 본문만 정리했습니다.

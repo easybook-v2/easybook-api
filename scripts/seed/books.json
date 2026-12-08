@@ -68,5 +68,26 @@
     "author": "이효석",
     "max_pages": 8,
     "source": "https://ko.wikisource.org/wiki/메밀꽃_필_무렵"
+  },
+  {
+    "key": "hyeokmyeong",
+    "title": "조선혁명선언 (발췌)",
+    "author": "신채호",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/조선혁명선언"
+  },
+  {
+    "key": "readymade",
+    "title": "레디메이드 인생 (발췌)",
+    "author": "채만식",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/레디메이드_인생"
+  },
+  {
+    "key": "nauisowon",
+    "title": "나의 소원 (발췌)",
+    "author": "김구",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/백범일지"
   }
 ]

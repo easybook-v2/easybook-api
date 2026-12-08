@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="레디메이드 인생 (발췌) 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e7df"/><stop offset="1" stop-color="#aeb4b7"/></linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#3d3a33" stroke-opacity=".4" stroke-width="2"/>
+  <rect x="85" y="70" width="130" height="150" fill="#d9d4c7" stroke="#3d3a33" stroke-width="3"/>
+  <path d="M150 70 L150 220 M85 145 L215 145" stroke="#3d3a33" stroke-width="3"/>
+  <circle cx="150" cy="250" r="14" fill="#3d3a33"/>
+  <path d="M120 290 L120 262 Q150 262 180 262 L180 290 Z" fill="#3d3a33"/>
+  <text x="150" y="318" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#3d3a33">레디메이드</text>
+  <text x="150" y="360" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#3d3a33">인생</text>
+  <text x="150" y="404" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#555">채만식</text>
+</svg>
