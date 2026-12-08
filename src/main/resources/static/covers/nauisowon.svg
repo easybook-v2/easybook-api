@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="나의 소원 (발췌) 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d8"/><stop offset="1" stop-color="#e7c37a"/></linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#5a4310" stroke-opacity=".4" stroke-width="2"/>
+  <circle cx="150" cy="140" r="56" fill="#fdf3d6" stroke="#8a6a1c" stroke-width="2"/>
+  <path d="M94 140 A56 56 0 0 1 206 140 A28 28 0 0 1 150 140 A28 28 0 0 0 94 140 Z" fill="#c0392b"/>
+  <path d="M94 140 A56 56 0 0 0 206 140 A28 28 0 0 0 150 140 A28 28 0 0 1 94 140 Z" fill="#1f4e8c"/>
+  <text x="150" y="318" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="36" font-weight="700" fill="#4a3608">나의 소원</text>
+  <text x="150" y="404" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#6b5010">김구</text>
+</svg>
