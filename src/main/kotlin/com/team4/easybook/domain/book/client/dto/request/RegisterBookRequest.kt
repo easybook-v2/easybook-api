@@ -14,4 +14,7 @@ data class RegisterBookRequest(
     val totalPages: Int,
 
     val imageUrl: String,
+
+    @Schema(description = "책 소개", example = "어린 왕자가 여러 별을 여행하는 이야기", nullable = true)
+    val description: String? = null,
 )

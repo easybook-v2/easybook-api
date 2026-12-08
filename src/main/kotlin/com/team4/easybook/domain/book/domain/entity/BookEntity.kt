@@ -1,5 +1,6 @@
 package com.team4.easybook.domain.book.domain.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -14,4 +15,7 @@ data class BookEntity(
     val author: String,
     val totalPages: Int,
     val imageUrl: String,
+
+    @Column(length = 1000)
+    val description: String? = null,
 )
