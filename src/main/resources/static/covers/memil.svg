@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="메밀꽃 필 무렵 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2230"/><stop offset="1" stop-color="#2f5a66"/></linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#f4f1e4" stroke-opacity=".4" stroke-width="2"/>
+  <circle cx="215" cy="100" r="30" fill="#fff6c8"/>
+  <g transform="translate(0 -50)">
+  <g fill="#f8f6ee" fill-opacity=".92"><circle cx="50" cy="230" r="4"/><circle cx="80" cy="215" r="5"/><circle cx="112" cy="236" r="4"/><circle cx="140" cy="222" r="5"/><circle cx="172" cy="240" r="4"/><circle cx="200" cy="224" r="5"/><circle cx="232" cy="238" r="4"/><circle cx="262" cy="220" r="5"/><circle cx="66" cy="255" r="5"/><circle cx="98" cy="262" r="4"/><circle cx="130" cy="252" r="5"/><circle cx="160" cy="268" r="4"/><circle cx="192" cy="256" r="5"/><circle cx="224" cy="266" r="4"/><circle cx="256" cy="252" r="5"/><circle cx="40" cy="280" r="4"/><circle cx="84" cy="290" r="5"/><circle cx="126" cy="284" r="4"/><circle cx="170" cy="296" r="5"/><circle cx="212" cy="288" r="4"/><circle cx="250" cy="298" r="5"/></g>
+</g>
+  <text x="150" y="318" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#f4f1e4">메밀꽃</text>
+  <text x="150" y="360" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#f4f1e4">필 무렵</text>
+  <text x="150" y="404" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#bcd5d6">이효석</text>
+</svg>
