@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="봄·봄 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6d9"/><stop offset="1" stop-color="#a8d283"/></linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#2f5a22" stroke-opacity=".45" stroke-width="2"/>
+  <circle cx="210" cy="98" r="34" fill="#fff0a8" stroke="#e0b93a" stroke-width="2"/>
+  <path d="M14 250 C70 190 130 190 190 235 S260 250 286 215 L286 280 L14 280 Z" fill="#7fb85a"/>
+  <path d="M14 280 C80 235 150 240 210 270 S270 285 286 260 L286 300 L14 300 Z" fill="#5c9c3f"/>
+  <g stroke="#2f5a22" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M70 262 v-26"/><path d="M62 244 q8 -12 16 0"/>
+    <path d="M118 270 v-30"/><path d="M110 250 q8 -12 16 0"/>
+  </g>
+  <text x="150" y="342" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="46" font-weight="700" fill="#1f3d14">봄·봄</text>
+  <text x="150" y="384" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#2f5a22">김유정</text>
+</svg>

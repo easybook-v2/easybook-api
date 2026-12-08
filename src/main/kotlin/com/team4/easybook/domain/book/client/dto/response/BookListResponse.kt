@@ -15,4 +15,6 @@ data class BookListResponse(
 
     @Schema(description = "총 페이지 수", example = "96")
     val totalPages: Int,
+    @Schema(description = "표지 이미지 URL", example = "https://example.com/cover.png")
+    val imageUrl: String,
 )

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="동백꽃 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset="1" stop-color="#f0b54a"/></linearGradient>
+    <g id="flower">
+      <g fill="#f6c231" stroke="#c98d0f" stroke-width="1.5">
+        <ellipse cx="0" cy="-22" rx="11" ry="20"/>
+        <ellipse cx="0" cy="-22" rx="11" ry="20" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-22" rx="11" ry="20" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-22" rx="11" ry="20" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-22" rx="11" ry="20" transform="rotate(288)"/>
+      </g>
+      <circle r="9" fill="#8a4b0f"/>
+    </g>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#7a4a10" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M-10 120 C70 90 130 60 210 80 S300 60 320 40" fill="none" stroke="#7a4a10" stroke-width="5" stroke-linecap="round"/>
+  <use href="#flower" x="90" y="118"/>
+  <use href="#flower" x="178" y="92" transform="translate(178 92) scale(.8) translate(-178 -92)"/>
+  <use href="#flower" x="228" y="178" transform="translate(228 178) scale(.9) translate(-228 -178)"/>
+  <use href="#flower" x="130" y="215" transform="translate(130 215) scale(.65) translate(-130 -215)"/>
+  <text x="150" y="332" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="46" font-weight="700" fill="#4a2a0a">동백꽃</text>
+  <text x="150" y="376" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#6b4210">김유정</text>
+</svg>

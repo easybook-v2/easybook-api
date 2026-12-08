@@ -105,7 +105,8 @@ class BookService(
                 id = book.id!!,
                 title = book.title,
                 author = book.author,
-                totalPages = book.totalPages
+                totalPages = book.totalPages,
+                imageUrl = book.imageUrl
             )
         }
     }
@@ -122,6 +123,7 @@ class BookService(
             title = book.title,
             author = book.author,
             totalPages = book.totalPages,
+            imageUrl = book.imageUrl,
             currentPage = bookProgress?.page,
             currentReadingLevel = bookProgress?.readingLevel
         )

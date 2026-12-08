@@ -1,0 +1,6 @@
+[
+  {"key": "seosi",    "title": "서시",          "author": "윤동주", "max_pages": null, "source": "https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1955년)/서시"},
+  {"key": "dongbaek", "title": "동백꽃",        "author": "김유정", "max_pages": null, "source": "https://ko.wikisource.org/wiki/동백꽃"},
+  {"key": "bombom",   "title": "봄·봄 (발췌)",  "author": "김유정", "max_pages": 8,    "source": "https://ko.wikisource.org/wiki/봄봄"},
+  {"key": "nalgae",   "title": "날개 (발췌)",   "author": "이상",   "max_pages": 8,    "source": "https://ko.wikisource.org/wiki/날개"}
+]
