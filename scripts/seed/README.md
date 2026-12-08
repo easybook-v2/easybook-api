@@ -37,9 +37,10 @@ python scripts/seed/seed.py --api https://<api-host> --dry-run     # 페이지 �
 
 ## 표지
 
-`src/main/resources/static/covers/*.svg` 는 이 프로젝트용으로 직접 제작한 일러스트입니다.
-출판사 표지는 저작권이 있어 사용하지 않았습니다. 실제 표지를 쓰려면 `books.json` 항목에
-`"cover_url": "https://..."` 를 추가하면 그 주소가 우선합니다.
+등록되는 책의 표지(`books.json`의 `cover_url`)는 카카오(다음) 책 검색 API 로 찾은 실제 출간 도서의 표지입니다.
+`scripts/seed/fetch_covers.py` 가 `KAKAO_REST_KEY`(`scripts/seed/.env.example` 참고)로 검색해 `cover_url` 을 채우고,
+이미 등록된 책을 바꾸는 `covers.sql` 도 만듭니다. 표지 이미지는 카카오 서버에서 직접 불러오며 저장소에 복사하지 않습니다.
+표지를 찾지 못하면 `src/main/resources/static/covers/*.svg` 의 직접 제작한 일러스트가 쓰입니다.
 
 ## 레벨 1~4 본문
 
