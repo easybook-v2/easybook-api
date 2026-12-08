@@ -35,6 +35,7 @@ class BookService(
                 author = request.author,
                 totalPages = request.totalPages,
                 imageUrl = request.imageUrl,
+                description = request.description,
             )
         )
     }
@@ -124,6 +125,7 @@ class BookService(
             author = book.author,
             totalPages = book.totalPages,
             imageUrl = book.imageUrl,
+            description = book.description,
             currentPage = bookProgress?.page,
             currentReadingLevel = bookProgress?.readingLevel
         )

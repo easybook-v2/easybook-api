@@ -18,6 +18,9 @@ data class BookDetailResponse(
     @Schema(description = "표지 이미지 URL", example = "https://example.com/cover.png")
     val imageUrl: String,
 
+    @Schema(description = "책 소개", example = "어린 왕자가 여러 별을 여행하는 이야기", nullable = true)
+    val description: String?,
+
     @Schema(description = "현재 읽은 페이지", example = "42", nullable = true)
     val currentPage: Int?,
 
