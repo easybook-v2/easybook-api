@@ -1,0 +1,43 @@
+# 시드 데이터
+
+저작권이 만료된(공개 도메인) 한국 문학 작품으로 서비스를 채웁니다.
+
+## 사용법
+
+```bash
+python scripts/seed/seed.py --api https://<api-host>             # 전체 등록
+python scripts/seed/seed.py --api https://<api-host> --only moran  # 일부만
+python scripts/seed/seed.py --api https://<api-host> --dry-run     # 페이지 수만 확인
+```
+
+- 이미 같은 제목의 책이 있으면 건너뜁니다. 페이지 1장당 AI 변환(레벨 1~4)이 일어나 약 1분 걸립니다.
+- 페이지 등록 요청은 재시도하지 않습니다(재시도하면 같은 페이지가 중복 저장될 수 있음).
+- 레벨 변환은 Gemini 무료 한도를 씁니다(페이지당 호출 8회).
+
+## 수록 작품과 출처
+
+| key | 작품 | 저자 (사망) | 원문 출처 | 라이선스 표시 |
+|---|---|---|---|---|
+| seosi | 서시 | 윤동주 (1945) | [위키문헌](https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1955년)/서시) | PD-old-70 |
+| jindallae | 진달래꽃 | 김소월 (1934) | [위키문헌](https://ko.wikisource.org/wiki/진달래꽃_(시집)/진달래꽃) | PD-old-70 |
+| cheongpodo | 청포도 | 이육사 (1944) | [위키문헌](https://ko.wikisource.org/wiki/청포도) | PD-old-50 |
+| moran | 모란이 피기까지는 | 김영랑 (1950) | [위키문헌](https://ko.wikisource.org/wiki/영랑시선/모란이_피기까지는) | PD-old-70 |
+| bakkin | 빼앗긴 들에도 봄은 오는가 | 이상화 (1943) | [위키문헌](https://ko.wikisource.org/wiki/빼앗긴_들에도_봄은_오는가) | PD-old-70 |
+| dongbaek | 동백꽃 | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/동백꽃) | PD-old-70 |
+| bsagam | B사감과 러브레터 | 현진건 (1943) | [위키문헌](https://ko.wikisource.org/wiki/B사감과_러브레터) | PD-old-50 |
+| bombom | 봄·봄 (발췌) | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/봄봄) | PD-old-70 |
+| nalgae | 날개 (발췌) | 이상 (1937) | [위키문헌](https://ko.wikisource.org/wiki/날개) | PD-old-70 |
+| memil | 메밀꽃 필 무렵 (발췌) | 이효석 (1942) | [위키문헌](https://ko.wikisource.org/wiki/메밀꽃_필_무렵) | PD-old-70 |
+
+한국 저작권법은 저작자 사후 70년까지 보호하므로, 위 저자는 모두 사후 70년이 지났습니다.
+"발췌"는 앞부분 8쪽만 등록한 것입니다. 원문은 위키문헌의 현대어/원문 병기 판본에서 본문만 정리했습니다.
+
+## 표지
+
+`src/main/resources/static/covers/*.svg` 는 이 프로젝트용으로 직접 제작한 일러스트입니다.
+출판사 표지는 저작권이 있어 사용하지 않았습니다. 실제 표지를 쓰려면 `books.json` 항목에
+`"cover_url": "https://..."` 를 추가하면 그 주소가 우선합니다.
+
+## 레벨 1~4 본문
+
+공개 도메인 원문을 AI(Gemini)가 쉬운 문장으로 바꾼 2차 결과물이며, 원문은 레벨 5로 그대로 저장됩니다.

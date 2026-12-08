@@ -1,6 +1,72 @@
 [
-  {"key": "seosi",    "title": "서시",          "author": "윤동주", "max_pages": null, "source": "https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1955년)/서시"},
-  {"key": "dongbaek", "title": "동백꽃",        "author": "김유정", "max_pages": null, "source": "https://ko.wikisource.org/wiki/동백꽃"},
-  {"key": "bombom",   "title": "봄·봄 (발췌)",  "author": "김유정", "max_pages": 8,    "source": "https://ko.wikisource.org/wiki/봄봄"},
-  {"key": "nalgae",   "title": "날개 (발췌)",   "author": "이상",   "max_pages": 8,    "source": "https://ko.wikisource.org/wiki/날개"}
+  {
+    "key": "seosi",
+    "title": "서시",
+    "author": "윤동주",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1955년)/서시"
+  },
+  {
+    "key": "jindallae",
+    "title": "진달래꽃",
+    "author": "김소월",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/진달래꽃_(시집)/진달래꽃"
+  },
+  {
+    "key": "cheongpodo",
+    "title": "청포도",
+    "author": "이육사",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/청포도"
+  },
+  {
+    "key": "moran",
+    "title": "모란이 피기까지는",
+    "author": "김영랑",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/영랑시선/모란이_피기까지는"
+  },
+  {
+    "key": "bakkin",
+    "title": "빼앗긴 들에도 봄은 오는가",
+    "author": "이상화",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/빼앗긴_들에도_봄은_오는가"
+  },
+  {
+    "key": "dongbaek",
+    "title": "동백꽃",
+    "author": "김유정",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/동백꽃"
+  },
+  {
+    "key": "bsagam",
+    "title": "B사감과 러브레터",
+    "author": "현진건",
+    "max_pages": null,
+    "source": "https://ko.wikisource.org/wiki/B사감과_러브레터"
+  },
+  {
+    "key": "bombom",
+    "title": "봄·봄 (발췌)",
+    "author": "김유정",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/봄봄"
+  },
+  {
+    "key": "nalgae",
+    "title": "날개 (발췌)",
+    "author": "이상",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/날개"
+  },
+  {
+    "key": "memil",
+    "title": "메밀꽃 필 무렵 (발췌)",
+    "author": "이효석",
+    "max_pages": 8,
+    "source": "https://ko.wikisource.org/wiki/메밀꽃_필_무렵"
+  }
 ]

@@ -84,7 +84,7 @@ def seed_book(api, cover_base, book, dry_run):
         "title": book["title"],
         "author": book["author"],
         "totalPages": len(pages),
-        "imageUrl": f"{cover_base}/covers/{book['key']}.svg",
+        "imageUrl": book.get("cover_url") or f"{cover_base}/covers/{book['key']}.svg",
     }, timeout=WAKE_TIMEOUT)
     book_id = find_book_id(api, book["title"])
     print(f"   책 등록 완료 (id={book_id})")

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="B사감과 러브레터 표지">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3ea"/><stop offset="1" stop-color="#d97b95"/></linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bg)"/>
+  <rect x="14" y="14" width="272" height="422" fill="none" stroke="#4d1226" stroke-opacity=".4" stroke-width="2"/>
+  <rect x="80" y="110" width="140" height="92" rx="6" fill="#fff8f4" stroke="#b8344f" stroke-width="2.5"/>
+  <path d="M80 114 L150 168 L220 114" fill="none" stroke="#b8344f" stroke-width="2.5"/>
+  <path d="M150 196 c-14 -10 -22 -18 -22 -27 c0 -8 6 -12 12 -12 c4 0 8 3 10 7 c2 -4 6 -7 10 -7 c6 0 12 4 12 12 c0 9 -8 17 -22 27 z" fill="#e0566f" transform="translate(0 -22)"/>
+  <text x="150" y="318" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#4d1226">B사감과</text>
+  <text x="150" y="360" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="34" font-weight="700" fill="#4d1226">러브레터</text>
+  <text x="150" y="404" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="19" fill="#6e2038">현진건</text>
+</svg>
