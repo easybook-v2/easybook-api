@@ -34,5 +34,11 @@ data class BookContentResponse(
     val readingLevel: Int,
 
     @Schema(description = "페이지 내용", example = "옛날 옛적에...")
-    val content: String
+    val content: String,
+
+    @Schema(description = "책 제목", example = "동백꽃")
+    val title: String,
+
+    @Schema(description = "전체 페이지 수", example = "12")
+    val totalPage: Int
 )

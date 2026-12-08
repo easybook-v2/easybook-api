@@ -140,7 +140,9 @@ class BookService(
         return BookContentResponse(
             page = content.page,
             readingLevel = content.readingLevel,
-            content = content.content
+            content = content.content,
+            title = book.title,
+            totalPage = book.totalPages
         )
     }
 }
