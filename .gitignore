@@ -38,3 +38,7 @@ out/
 
 ### Kotlin ###
 .kotlin
+
+# local secrets
+.env
+*.env.local
