@@ -15,6 +15,8 @@ data class BookDetailResponse(
 
     @Schema(description = "총 페이지 수", example = "96")
     val totalPages: Int,
+    @Schema(description = "표지 이미지 URL", example = "https://example.com/cover.png")
+    val imageUrl: String,
 
     @Schema(description = "현재 읽은 페이지", example = "42", nullable = true)
     val currentPage: Int?,
