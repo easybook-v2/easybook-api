@@ -197,10 +197,7 @@ class WordTestPolicyTest {
             answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 0))
         )
 
-        assertEquals(
-            "6개 단어 중 4개를 알고 계셔서 ${WordTestPolicy.levelName(2)}의 글이 가장 잘 맞습니다.",
-            estimate.explanation,
-        )
+        assertEquals("읽는 중에도 언제든 난이도를 바꿀 수 있습니다.", estimate.explanation)
     }
 
     @Test
