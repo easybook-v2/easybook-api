@@ -33,7 +33,7 @@ enum class ReserveResult {
 class AiUsageService(
     private val repository: AiUsageDailyJpaRepository,
     private val clock: Clock,
-    @Value("\${ai.daily-limit:100}") private val dailyLimit: Int,
+    @Value("\${ai.daily-limit:350}") private val dailyLimit: Int,
     @Value("\${ai.quota-cooldown-seconds:300}") private val cooldownSeconds: Long,
     @Value("\${ai.failure-cooldown-seconds:30}") private val failureCooldownSeconds: Long = 30,
 ) {
