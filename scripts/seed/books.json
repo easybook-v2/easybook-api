@@ -64,56 +64,74 @@
   },
   {
     "key": "bombom",
-    "title": "봄·봄 (발췌)",
+    "title": "봄·봄",
     "author": "김유정",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/봄봄",
-    "description": "김유정이 1935년 발표한 단편소설입니다. 데릴사위로 들어온 ‘나’와 혼례를 미루는 장인의 실랑이를 익살스럽게 담았습니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1638269%3Ftimestamp%3D20241119114519"
+    "description": "김유정이 1935년 발표한 단편소설입니다. 데릴사위로 들어온 ‘나’와 혼례를 미루는 장인의 실랑이를 익살스럽게 담았습니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1638269%3Ftimestamp%3D20241119114519",
+    "legacy_titles": [
+      "봄·봄 (발췌)"
+    ]
   },
   {
     "key": "nalgae",
-    "title": "날개 (발췌)",
+    "title": "날개",
     "author": "이상",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/날개",
-    "description": "이상이 1936년 발표한 단편소설입니다. 무기력한 ‘나’와 아내의 기묘한 생활을 통해 근대인의 자의식을 그렸습니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1417390%3Ftimestamp%3D20221011181548"
+    "description": "이상이 1936년 발표한 단편소설입니다. 무기력한 ‘나’와 아내의 기묘한 생활을 통해 근대인의 자의식을 그렸습니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1417390%3Ftimestamp%3D20221011181548",
+    "legacy_titles": [
+      "날개 (발췌)"
+    ]
   },
   {
     "key": "memil",
-    "title": "메밀꽃 필 무렵 (발췌)",
+    "title": "메밀꽃 필 무렵",
     "author": "이효석",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/메밀꽃_필_무렵",
-    "description": "이효석이 1936년 발표한 단편소설입니다. 달밤의 메밀밭을 배경으로 장돌뱅이 허 생원의 지난 사연이 펼쳐집니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1025697%3Ftimestamp%3D20220607161025"
+    "description": "이효석이 1936년 발표한 단편소설입니다. 달밤의 메밀밭을 배경으로 장돌뱅이 허 생원의 지난 사연이 펼쳐집니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F1025697%3Ftimestamp%3D20220607161025",
+    "legacy_titles": [
+      "메밀꽃 필 무렵 (발췌)"
+    ]
   },
   {
     "key": "hyeokmyeong",
-    "title": "조선혁명선언 (발췌)",
+    "title": "조선혁명선언",
     "author": "신채호",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/조선혁명선언",
-    "description": "신채호가 1923년 의열단을 위해 쓴 선언문입니다. 일제의 지배에 맞서 민중이 직접 나서는 혁명을 주장한 글로, 한자어가 많은 논설체입니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F362320%3Ftimestamp%3D20240907112354"
+    "description": "신채호가 1923년 의열단을 위해 쓴 선언문입니다. 일제의 지배에 맞서 민중이 직접 나서는 혁명을 주장한 글로, 한자어가 많은 논설체입니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F362320%3Ftimestamp%3D20240907112354",
+    "legacy_titles": [
+      "조선혁명선언 (발췌)"
+    ]
   },
   {
     "key": "readymade",
-    "title": "레디메이드 인생 (발췌)",
+    "title": "레디메이드 인생",
     "author": "채만식",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/레디메이드_인생",
-    "description": "채만식이 1934년 발표한 단편소설입니다. 일자리를 구하지 못하는 식민지 지식인의 처지를 풍자적으로 그렸습니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F497473%3Ftimestamp%3D20261107110836"
+    "description": "채만식이 1934년 발표한 단편소설입니다. 일자리를 구하지 못하는 식민지 지식인의 처지를 풍자적으로 그렸습니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F497473%3Ftimestamp%3D20261107110836",
+    "legacy_titles": [
+      "레디메이드 인생 (발췌)"
+    ]
   },
   {
     "key": "nauisowon",
-    "title": "나의 소원 (발췌)",
+    "title": "나의 소원",
     "author": "김구",
-    "max_pages": 8,
+    "max_pages": null,
     "source": "https://ko.wikisource.org/wiki/백범일지",
-    "description": "김구가 1947년 『백범일지』 끝에 덧붙인 글입니다. 자주독립과 문화가 강한 나라에 대한 바람을 밝혔습니다. 앞부분 8쪽을 실었습니다.",
-    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F5241150"
+    "description": "김구가 1947년 『백범일지』 끝에 덧붙인 글입니다. 자주독립과 문화가 강한 나라에 대한 바람을 밝혔습니다.",
+    "cover_url": "https://search1.kakaocdn.net/thumb/R500x0.q85/?fname=http%3A%2F%2Ft1.daumcdn.net%2Flbook%2Fimage%2F5241150",
+    "legacy_titles": [
+      "나의 소원 (발췌)"
+    ]
   }
 ]
