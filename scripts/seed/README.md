@@ -8,9 +8,10 @@
 python scripts/seed/seed.py --api https://<api-host>             # 전체 등록
 python scripts/seed/seed.py --api https://<api-host> --only moran  # 일부만
 python scripts/seed/seed.py --api https://<api-host> --dry-run     # 페이지 수만 확인
+python scripts/seed/seed.py --api https://<api-host> --extend      # 이미 있는 책에도 본문 전체 등록
 ```
 
-- 이미 같은 제목의 책이 있으면 건너뜁니다. 페이지 등록은 원문(레벨 5)만 저장하므로 AI를 부르지 않고 빠르게 끝납니다.
+- 이미 같은 제목의 책이 있으면 건너뜁니다(`--extend` 를 주면 건너뛰지 않고 본문을 모두 등록합니다). 페이지 등록은 원문(레벨 5)만 저장하므로 AI를 부르지 않고 빠르게 끝납니다.
 - 같은 페이지를 다시 등록하면 원문을 바꾸고 그 페이지의 예전 변환본은 지웁니다(중복 저장되지 않습니다).
 - 쉬운 버전(레벨 1~4)은 독자가 그 난이도로 처음 읽는 순간 만들어 저장하고, 이후에는 모두가 저장본을 읽습니다.
   변환 한 번은 Gemini 호출 2회(임베딩 1 + 변환 1)이고, 서버 전체 하루 한도는 `AI_DAILY_LIMIT`(기본 350)로 정합니다.
@@ -41,15 +42,15 @@ python scripts/seed/seed_words.py --api https://<api-host> --only nalgae  # 일�
 | bakkin | 빼앗긴 들에도 봄은 오는가 | 이상화 (1943) | [위키문헌](https://ko.wikisource.org/wiki/빼앗긴_들에도_봄은_오는가) | PD-old-70 |
 | dongbaek | 동백꽃 | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/동백꽃) | PD-old-70 |
 | bsagam | B사감과 러브레터 | 현진건 (1943) | [위키문헌](https://ko.wikisource.org/wiki/B사감과_러브레터) | PD-old-50 |
-| bombom | 봄·봄 (발췌) | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/봄봄) | PD-old-70 |
-| nalgae | 날개 (발췌) | 이상 (1937) | [위키문헌](https://ko.wikisource.org/wiki/날개) | PD-old-70 |
-| memil | 메밀꽃 필 무렵 (발췌) | 이효석 (1942) | [위키문헌](https://ko.wikisource.org/wiki/메밀꽃_필_무렵) | PD-old-70 |
-| hyeokmyeong | 조선혁명선언 (발췌) | 신채호 (1936) | [위키문헌](https://ko.wikisource.org/wiki/조선혁명선언) | PD-old-70 |
-| readymade | 레디메이드 인생 (발췌) | 채만식 (1950) | [위키문헌](https://ko.wikisource.org/wiki/레디메이드_인생) | PD-old-70 |
-| nauisowon | 나의 소원 (발췌) | 김구 (1949) | [위키문헌](https://ko.wikisource.org/wiki/백범일지) (백범일지 부록) | PD-old-50 |
+| bombom | 봄·봄 | 김유정 (1937) | [위키문헌](https://ko.wikisource.org/wiki/봄봄) | PD-old-70 |
+| nalgae | 날개 | 이상 (1937) | [위키문헌](https://ko.wikisource.org/wiki/날개) | PD-old-70 |
+| memil | 메밀꽃 필 무렵 | 이효석 (1942) | [위키문헌](https://ko.wikisource.org/wiki/메밀꽃_필_무렵) | PD-old-70 |
+| hyeokmyeong | 조선혁명선언 | 신채호 (1936) | [위키문헌](https://ko.wikisource.org/wiki/조선혁명선언) | PD-old-70 |
+| readymade | 레디메이드 인생 | 채만식 (1950) | [위키문헌](https://ko.wikisource.org/wiki/레디메이드_인생) | PD-old-70 |
+| nauisowon | 나의 소원 | 김구 (1949) | [위키문헌](https://ko.wikisource.org/wiki/백범일지) (백범일지 부록) | PD-old-50 |
 
 한국 저작권법은 저작자 사후 70년까지 보호하므로, 위 저자는 모두 사후 70년이 지났습니다.
-"발췌"는 앞부분 8쪽만 등록한 것입니다. 원문은 위키문헌의 현대어/원문 병기 판본에서 본문만 정리했습니다.
+원문은 위키문헌의 현대어/원문 병기 판본에서 본문만 정리했고, 모든 작품을 처음부터 끝까지 등록합니다.
 
 ## 표지
 
