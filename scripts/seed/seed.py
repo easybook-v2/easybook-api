@@ -21,6 +21,7 @@ HERE = pathlib.Path(__file__).parent
 PAGE_CHARS = 650          # 한 페이지 분량(문단 단위로 끊는다)
 WAKE_TIMEOUT = 150        # Render 무료 플랜이 잠들어 있을 때를 대비한 첫 요청 대기 시간
 CONVERT_TIMEOUT = 300     # 페이지당 레벨 4개 변환 시간
+WORDS_TIMEOUT = 150       # 책 한 권의 어휘 테스트 단어 추출 시간
 
 
 def paginate(text, limit=PAGE_CHARS):
@@ -67,11 +68,32 @@ def missing_levels(api, book_id, page):
     return missing
 
 
-def seed_book(api, cover_base, book, dry_run):
+def load_pages(book):
+    """책 원문 파일을 읽어 등록할 페이지 목록으로 만든다."""
     text = (HERE / "texts" / f"{book['key']}.txt").read_text(encoding="utf-8")
     pages = paginate(text)
     if book["max_pages"]:
         pages = pages[: book["max_pages"]]
+    return pages
+
+
+def register_words(api, book_id, pages):
+    """어휘 테스트용 단어를 책 본문에서 뽑아 저장한다(AI 서버 1회 호출).
+
+    실패해도 책 등록은 그대로 두고 경고만 출력한다. 나중에 seed_words.py 로 다시 시도할 수 있다.
+    """
+    try:
+        result = call("POST", f"{api}/books/{book_id}/words/extract",
+                      {"content": "\n\n".join(pages)}, timeout=WORDS_TIMEOUT)
+    except (urllib.error.URLError, TimeoutError) as error:
+        print(f"   ⚠ 어휘 테스트 단어 추출 실패: {error}")
+        return None
+    print(f"   어휘 테스트 단어 {result['count']}개 저장 (레벨별 {result['levelCounts']})")
+    return result
+
+
+def seed_book(api, cover_base, book, dry_run):
+    pages = load_pages(book)
     print(f"\n== {book['title']} ({book['author']}) : {len(pages)}페이지")
     if dry_run:
         return
@@ -97,6 +119,8 @@ def seed_book(api, cover_base, book, dry_run):
         gaps = missing_levels(api, book_id, number)
         note = f"  ⚠ 누락 레벨 {gaps}" if gaps else ""
         print(f"   {number}/{len(pages)} 완료 ({time.time() - started:.0f}s){note}")
+
+    register_words(api, book_id, pages)
 
 
 def main():
