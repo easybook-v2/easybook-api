@@ -197,8 +197,10 @@ class WordTestPolicyTest {
             answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 0))
         )
 
-        assertTrue(estimate.explanation.contains("레벨 2"))
-        assertTrue(estimate.explanation.contains(WordTestPolicy.levelName(2)))
+        assertEquals(
+            "6개 단어 중 4개를 알고 계셔서 ${WordTestPolicy.levelName(2)}의 글이 가장 잘 맞습니다.",
+            estimate.explanation,
+        )
     }
 
     @Test

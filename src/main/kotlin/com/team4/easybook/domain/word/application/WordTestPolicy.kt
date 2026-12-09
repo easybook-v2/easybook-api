@@ -63,7 +63,7 @@ object WordTestPolicy {
         if (answers.none { it.knows }) {
             return LevelEstimate(
                 level = 1,
-                explanation = "아는 단어가 없어 가장 쉬운 레벨 1(${levelName(1)})부터 추천합니다.",
+                explanation = "아는 단어가 없어 가장 쉬운 ${levelName(1)}부터 추천합니다.",
             )
         }
 
@@ -74,8 +74,8 @@ object WordTestPolicy {
         val knownCount = answers.count { it.knows }
         return LevelEstimate(
             level = level,
-            explanation = "${answers.size}개 중 ${knownCount}개를 알고 있고, 답과 가장 잘 맞는 " +
-                "레벨 $level(${levelName(level)})로 판정됩니다.",
+            explanation = "${answers.size}개 단어 중 ${knownCount}개를 알고 계셔서 " +
+                "${levelName(level)}의 글이 가장 잘 맞습니다.",
         )
     }
 
