@@ -14,8 +14,8 @@ data class LevelEstimate(val level: Int, val explanation: String)
  * 어휘 테스트의 규칙. LLM 없이 결정적으로 동작한다.
  *
  * - 출제: 레벨별로 정해진 개수(합계 9개)를 책 단어에서 뽑고, 모자라면 공통 단어 은행으로 채운다.
- * - 판정: 쉬운 레벨부터 차례로 보면서 "그 레벨 단어를 절반 이상 알면" 통과.
- *   처음 탈락한 레벨 직전까지가 추천 레벨이다. (어려운 단어 하나만 아는 경우를 걸러낸다)
+ * - 판정: 점수 합산. 답과 가장 덜 어긋나는 레벨이 추천 레벨이다.
+ *   (쉬운 단어를 건너뛰거나 어려운 단어 하나를 우연히 맞혀도 전체 판정이 무너지지 않는다)
  */
 object WordTestPolicy {
     const val TEST_SIZE = 9
@@ -52,23 +52,33 @@ object WordTestPolicy {
         return (picked + spare.take(TEST_SIZE - picked.size)).shuffled(random)
     }
 
+    /**
+     * 점수 합산: 후보 레벨마다 "어긋난 답"의 개수를 세고, 가장 적게 어긋나는 레벨을 고른다.
+     * 어긋난 답 = (후보 레벨 이하인데 모른다고 한 단어) + (후보 레벨보다 높은데 안다고 한 단어).
+     * 동점이면 높은 레벨을 택한다. 하나도 모르면 레벨 1.
+     */
     fun estimateLevel(answers: List<WordAnswer>): LevelEstimate {
         require(answers.isNotEmpty()) { "단어 답변이 비어 있습니다." }
 
-        val byLevel = answers.groupBy { it.level }
-        val passedLevels = byLevel.keys.sorted().takeWhile { level ->
-            val levelAnswers = byLevel.getValue(level)
-            levelAnswers.count { it.knows } * 2 >= levelAnswers.size
+        if (answers.none { it.knows }) {
+            return LevelEstimate(
+                level = 1,
+                explanation = "아는 단어가 없어 가장 쉬운 레벨 1(${levelName(1)})부터 추천합니다.",
+            )
         }
 
-        val level = passedLevels.lastOrNull()
-            ?: return LevelEstimate(
-                level = 1,
-                explanation = "쉬운 단어도 절반 미만이라 가장 쉬운 레벨 1(${levelName(1)})부터 추천합니다.",
-            )
+        val candidates = answers.map { it.level }.distinct()
+        val level = candidates.maxWith(
+            compareBy<Int> { -mismatchCount(answers, it) }.thenBy { it }
+        )
+        val knownCount = answers.count { it.knows }
         return LevelEstimate(
             level = level,
-            explanation = "레벨 $level 단어까지 절반 이상 알고 있어 레벨 $level(${levelName(level)})로 판정됩니다.",
+            explanation = "${answers.size}개 중 ${knownCount}개를 알고 있고, 답과 가장 잘 맞는 " +
+                "레벨 $level(${levelName(level)})로 판정됩니다.",
         )
     }
+
+    private fun mismatchCount(answers: List<WordAnswer>, level: Int): Int =
+        answers.count { (it.level <= level && !it.knows) || (it.level > level && it.knows) }
 }

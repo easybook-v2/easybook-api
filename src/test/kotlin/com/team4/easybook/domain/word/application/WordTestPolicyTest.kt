@@ -130,7 +130,7 @@ class WordTestPolicyTest {
     }
 
     @Test
-    fun `레벨별로 절반 이상 알면 통과한다`() {
+    fun `레벨별로 절반씩 알면 동점이라 높은 쪽으로 판정한다`() {
         val estimate = WordTestPolicy.estimateLevel(
             answers(Triple(1, 2, 2), Triple(2, 2, 1), Triple(3, 2, 1), Triple(4, 2, 0), Triple(5, 1, 0))
         )
@@ -139,12 +139,47 @@ class WordTestPolicyTest {
     }
 
     @Test
-    fun `낮은 레벨에서 탈락하면 더 어려운 단어를 알아도 올리지 않는다`() {
+    fun `쉬운 단어를 건너뛰고 어려운 단어를 많이 알면 점수가 높은 쪽으로 판정한다`() {
+        // 예전 규칙은 레벨 3에서 멈춰 2로 판정했다. 9개 중 6개를 아는 사람이다.
         val estimate = WordTestPolicy.estimateLevel(
-            answers(Triple(1, 2, 2), Triple(2, 2, 0), Triple(3, 2, 0), Triple(4, 2, 2), Triple(5, 1, 1))
+            answers(Triple(1, 2, 2), Triple(2, 2, 1), Triple(3, 2, 0), Triple(4, 2, 2), Triple(5, 1, 1))
+        )
+
+        assertEquals(5, estimate.level)
+    }
+
+    @Test
+    fun `어려운 단어 하나만 우연히 알아도 올리지 않는다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 0), Triple(4, 2, 0), Triple(5, 1, 1))
+        )
+
+        assertEquals(2, estimate.level)
+    }
+
+    @Test
+    fun `레벨 4 단어 하나만 알면 근거가 부족해 레벨 1로 판정한다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 0), Triple(2, 2, 0), Triple(3, 2, 0), Triple(4, 2, 1), Triple(5, 1, 0))
         )
 
         assertEquals(1, estimate.level)
+    }
+
+    @Test
+    fun `쉬운 단어를 하나도 모르면 어려운 단어를 알아도 레벨 1로 판정한다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 0), Triple(2, 2, 0), Triple(3, 2, 0), Triple(4, 2, 2), Triple(5, 1, 1))
+        )
+
+        assertEquals(1, estimate.level)
+    }
+
+    @Test
+    fun `같은 답이면 항상 같은 레벨로 판정한다`() {
+        val input = answers(Triple(1, 2, 2), Triple(2, 2, 1), Triple(3, 2, 1), Triple(4, 2, 1), Triple(5, 1, 0))
+
+        assertEquals(WordTestPolicy.estimateLevel(input), WordTestPolicy.estimateLevel(input.reversed()))
     }
 
     @Test
