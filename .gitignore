@@ -42,3 +42,7 @@ out/
 # local secrets
 .env
 *.env.local
+
+# python bytecode (seed scripts)
+__pycache__/
+*.pyc

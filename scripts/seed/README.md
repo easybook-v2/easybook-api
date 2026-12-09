@@ -14,6 +14,20 @@ python scripts/seed/seed.py --api https://<api-host> --dry-run     # 페이지 �
 - 페이지 등록 요청은 재시도하지 않습니다(재시도하면 같은 페이지가 중복 저장될 수 있음).
 - 레벨 변환은 Gemini 무료 한도를 씁니다(페이지당 호출 8회).
 
+## 어휘 테스트 단어
+
+레벨 테스트에 쓸 단어는 책마다 본문에서 미리 뽑아 둡니다. `seed.py` 로 책을 등록하면 마지막에 자동으로 뽑고,
+이미 등록된 책에는 아래 스크립트로 뽑습니다. 책 한 권당 AI 호출 1회이고, 같은 책을 다시 돌리면 단어가 교체됩니다.
+
+```bash
+python scripts/seed/seed_words.py --api https://<api-host>               # 등록된 책 전체
+python scripts/seed/seed_words.py --api https://<api-host> --only nalgae  # 일부만
+```
+
+- 본문에서 Gemini 가 단어(사전형)와 레벨(1~5)을 제안하고, 서버가 본문에 실제로 나오는 단어인지 검증해서 저장합니다.
+- 짧은 시처럼 본문에 어려운 단어가 없으면 그 레벨은 비어 있고, 테스트할 때 공통 단어로 채웁니다.
+- 뽑힌 단어는 `GET /books/{bookId}/words` 로 확인할 수 있습니다. (테스트용 9개를 무작위로 보여줍니다)
+
 ## 수록 작품과 출처
 
 | key | 작품 | 저자 (사망) | 원문 출처 | 라이선스 표시 |
