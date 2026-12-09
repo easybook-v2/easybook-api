@@ -1,12 +1,10 @@
 package com.team4.easybook.global.client
 
-import com.team4.easybook.global.client.dto.ConvertDifficultyRequest
 import com.team4.easybook.global.client.dto.ConvertDifficultyResponse
 import com.team4.easybook.global.exception.ExternalApiException
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.WebClientResponseException
-import reactor.core.publisher.Mono
 
 /** AI 서버가 본문에서 뽑아 준 단어와 레벨(1~5). */
 data class ExtractedWord(val word: String, val level: Int)
