@@ -34,9 +34,11 @@ object WordTestPolicy {
     fun levelName(level: Int): String = LEVEL_NAMES[level] ?: "레벨 $level"
 
     fun selectTestWords(bookWords: List<LeveledWord>, random: Random = Random.Default): List<String> {
+        // 책에 있는 단어는 책이 정한 레벨만 따른다. (은행의 다른 레벨 자리에 다시 뽑으면 판정과 출제 레벨이 어긋난다)
+        val bookWordSet = bookWords.map { it.word }.toSet()
         val picked = LEVEL_QUOTA.flatMap { (level, quota) ->
             val fromBook = bookWords.filter { it.level == level }.map { it.word }.distinct().shuffled(random)
-            val fromBank = FallbackWordBank.byLevel[level].orEmpty().filter { it !in fromBook }.shuffled(random)
+            val fromBank = FallbackWordBank.byLevel[level].orEmpty().filter { it !in bookWordSet }.shuffled(random)
             (fromBook + fromBank).take(quota)
         }.distinct()
 

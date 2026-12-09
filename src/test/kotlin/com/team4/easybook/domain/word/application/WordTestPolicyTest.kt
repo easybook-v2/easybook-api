@@ -61,6 +61,20 @@ class WordTestPolicyTest {
     }
 
     @Test
+    fun `책에 있는 단어는 은행의 다른 레벨 자리에 다시 뽑지 않는다`() {
+        // "한탄"은 은행에서는 레벨 3이지만 이 책에서는 레벨 1로 저장돼 있다.
+        val pool = listOf(LeveledWord("한탄", 1))
+
+        for (seed in 0..49) {
+            val words = WordTestPolicy.selectTestWords(pool, Random(seed))
+
+            assertEquals(WordTestPolicy.TEST_SIZE, words.size)
+            val level3FromBank = words.count { it != "한탄" && FallbackWordBank.levelOf(it) == 3 }
+            assertEquals(2, level3FromBank, "시드 $seed: 레벨 3 자리가 은행 단어로 채워져야 합니다")
+        }
+    }
+
+    @Test
     fun `같은 시드면 같은 단어를 같은 순서로 고른다`() {
         val pool = richPool()
 
