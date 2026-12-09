@@ -6,16 +6,15 @@ import com.team4.easybook.domain.book.client.dto.request.UpdateProgressRequest
 import com.team4.easybook.domain.book.client.dto.response.BookContentResponse
 import com.team4.easybook.domain.book.client.dto.response.BookDetailResponse
 import com.team4.easybook.domain.book.client.dto.response.BookListResponse
+import com.team4.easybook.domain.book.client.dto.response.ContentFallbackReason
 import com.team4.easybook.domain.book.domain.entity.BookContentEntity
 import com.team4.easybook.domain.book.domain.entity.BookEntity
 import com.team4.easybook.domain.book.domain.entity.BookProgressEntity
 import com.team4.easybook.domain.book.domain.repository.BookContentJpaRepository
 import com.team4.easybook.domain.book.domain.repository.BookJpaRepository
 import com.team4.easybook.domain.book.domain.repository.BookProgressJpaRepository
-import com.team4.easybook.global.client.DifficultyConverterClient
 import com.team4.easybook.global.exception.BookContentNotFoundException
 import com.team4.easybook.global.exception.BookNotFoundException
-import com.team4.easybook.global.exception.ExternalApiException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -25,7 +24,7 @@ class BookService(
     private val bookJpaRepository: BookJpaRepository,
     private val bookProgressJpaRepository: BookProgressJpaRepository,
     private val bookContentJpaRepository: BookContentJpaRepository,
-    private val difficultyConverterClient: DifficultyConverterClient
+    private val contentConversionService: ContentConversionService
 ) {
     @Transactional
     fun registerBook(request: RegisterBookRequest) {
@@ -40,48 +39,38 @@ class BookService(
         )
     }
 
+    /**
+     * 한 페이지의 원문(레벨 5)만 저장한다. 쉬운 버전(레벨 1~4)은 읽을 때 처음 요청되는 순간 만들어 저장한다.
+     * 같은 페이지를 다시 등록하면 원문을 바꾸고, 예전 원문으로 만든 변환본은 지운다.
+     */
     @Transactional
     fun registerBookContent(request: RegisterBookContentRequest) {
-        val book = bookJpaRepository.findByIdOrNull(request.bookId)
+        bookJpaRepository.findByIdOrNull(request.bookId)
             ?: throw BookNotFoundException("ID가 ${request.bookId}인 책을 찾을 수 없습니다.")
 
-        // 1. 원문(레벨 5) 저장
-        bookContentJpaRepository.save(
-            BookContentEntity(
-                bookId = request.bookId,
-                page = request.page,
-                readingLevel = 5,
-                content = request.content
-            )
-        )
-
-        // 2. 레벨 1~4 자동 생성 및 저장
-        var failedLevels = mutableListOf<Int>()
-        for (level in 1..4) {
-            try {
-                val convertedResponse = difficultyConverterClient.convertDifficulty(level, request.content)
-                if (convertedResponse != null) {
-                    bookContentJpaRepository.save(
-                        BookContentEntity(
-                            bookId = request.bookId,
-                            page = request.page,
-                            readingLevel = level,
-                            content = convertedResponse.convertedText
-                        )
-                    )
-                    println("레벨 $level 변환 및 저장 완료: ${convertedResponse.levelName}")
-                } else {
-                    failedLevels.add(level)
-                    println("레벨 $level 변환 실패")
-                }
-            } catch (e: Exception) {
-                failedLevels.add(level)
-                println("레벨 $level 저장 중 오류 발생: ${e.message}")
-            }
+        require(request.content.length <= MAX_CONTENT_LENGTH) {
+            "페이지 내용은 ${MAX_CONTENT_LENGTH}자를 넘을 수 없습니다."
         }
 
-        if (failedLevels.size == 4) {
-            throw ExternalApiException("모든 난이도 변환에 실패했습니다. 외부 API 서버를 확인해주세요.")
+        val existing = bookContentJpaRepository.findByBookIdAndPageAndReadingLevel(
+            request.bookId, request.page, ORIGINAL_LEVEL
+        )
+        // 같은 원문을 다시 등록하면 아무것도 바꾸지 않는다. 이미 만든 변환본을 지워 한도를 낭비하지 않는다.
+        if (existing?.content == request.content) return
+
+        bookContentJpaRepository.save(
+            existing?.copy(content = request.content)
+                ?: BookContentEntity(
+                    bookId = request.bookId,
+                    page = request.page,
+                    readingLevel = ORIGINAL_LEVEL,
+                    content = request.content
+                )
+        )
+        if (existing != null) {
+            bookContentJpaRepository.deleteByBookIdAndPageAndReadingLevelNot(
+                request.bookId, request.page, ORIGINAL_LEVEL
+            )
         }
     }
 
@@ -131,20 +120,47 @@ class BookService(
         )
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * 요청한 난이도의 본문을 돌려준다. 저장된 변환본이 있으면 그대로, 없으면 원문을 그 난이도로 변환해 저장한 뒤 준다.
+     * 한도 초과나 AI 장애로 변환하지 못하면 원문(레벨 5)을 내려주고 fallbackReason 에 이유를 담는다.
+     * AI 호출이 오래 걸릴 수 있어서 이 함수 전체를 DB 트랜잭션으로 묶지 않는다.
+     */
     fun getBookContent(bookId: Long, page: Int, readingLevel: Int): BookContentResponse {
         val book = bookJpaRepository.findByIdOrNull(bookId)
             ?: throw BookNotFoundException("ID가 ${bookId}인 책을 찾을 수 없습니다.")
 
-        val content = bookContentJpaRepository.findByBookIdAndPageAndReadingLevel(bookId, page, readingLevel)
-            ?: throw BookContentNotFoundException("책 ID ${bookId}, 페이지 ${page}, 난이도 ${readingLevel}에 해당하는 내용을 찾을 수 없습니다.")
+        bookContentJpaRepository.findByBookIdAndPageAndReadingLevel(bookId, page, readingLevel)
+            ?.let { return toContentResponse(book, it, readingLevel) }
 
-        return BookContentResponse(
-            page = content.page,
-            readingLevel = content.readingLevel,
-            content = content.content,
-            title = book.title,
-            totalPage = book.totalPages
-        )
+        val original = bookContentJpaRepository.findByBookIdAndPageAndReadingLevel(bookId, page, ORIGINAL_LEVEL)
+        if (original == null || readingLevel !in CONVERTIBLE_LEVELS) {
+            throw BookContentNotFoundException("책 ID ${bookId}, 페이지 ${page}, 난이도 ${readingLevel}에 해당하는 내용을 찾을 수 없습니다.")
+        }
+
+        return when (val outcome = contentConversionService.convert(original, readingLevel)) {
+            is ConversionOutcome.Converted -> toContentResponse(book, outcome.content, readingLevel)
+            is ConversionOutcome.Fallback -> toContentResponse(book, original, readingLevel, outcome.reason)
+        }
     }
+
+    private fun toContentResponse(
+        book: BookEntity,
+        content: BookContentEntity,
+        requestedLevel: Int,
+        fallbackReason: ContentFallbackReason? = null,
+    ) = BookContentResponse(
+        page = content.page,
+        readingLevel = content.readingLevel,
+        content = content.content,
+        title = book.title,
+        totalPage = book.totalPages,
+        requestedLevel = requestedLevel,
+        fallbackReason = fallbackReason,
+    )
 }
+
+private const val ORIGINAL_LEVEL = 5
+
+// 한 페이지 원문의 최대 길이. 비정상적으로 큰 본문이 AI 호출을 오래 붙잡는 것을 막는다.
+private const val MAX_CONTENT_LENGTH = 20_000
+private val CONVERTIBLE_LEVELS = 1 until ORIGINAL_LEVEL

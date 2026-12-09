@@ -33,7 +33,7 @@ data class BookContentResponse(
     @Schema(description = "페이지 번호", example = "1")
     val page: Int,
 
-    @Schema(description = "읽기 난이도 (1~5)", example = "3")
+    @Schema(description = "실제로 내려준 읽기 난이도 (1~5). 변환하지 못했으면 원문인 5", example = "3")
     val readingLevel: Int,
 
     @Schema(description = "페이지 내용", example = "옛날 옛적에...")
@@ -43,5 +43,14 @@ data class BookContentResponse(
     val title: String,
 
     @Schema(description = "전체 페이지 수", example = "12")
-    val totalPage: Int
+    val totalPage: Int,
+
+    @Schema(description = "요청한 읽기 난이도 (1~5)", example = "3")
+    val requestedLevel: Int,
+
+    @Schema(
+        description = "요청한 난이도 대신 원문을 내려준 이유. 정상이면 null",
+        nullable = true,
+    )
+    val fallbackReason: ContentFallbackReason? = null,
 )

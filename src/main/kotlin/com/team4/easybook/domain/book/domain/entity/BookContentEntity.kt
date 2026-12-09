@@ -5,8 +5,12 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.UniqueConstraint
 
+// 같은 (책, 페이지, 난이도)는 한 줄만 둔다. 동시에 변환해도 중복 저장되지 않게 하는 마지막 안전장치.
 @Entity
+@Table(uniqueConstraints = [UniqueConstraint(columnNames = ["bookId", "page", "readingLevel"])])
 data class BookContentEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,

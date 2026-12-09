@@ -1,18 +1,30 @@
 package com.team4.easybook.global.client
 
 import com.team4.easybook.global.client.dto.ConvertDifficultyResponse
+import com.team4.easybook.global.exception.AiQuotaExceededException
 import com.team4.easybook.global.exception.ExternalApiException
 import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.WebClientResponseException
+import org.slf4j.LoggerFactory
+import java.time.Duration
 
 /** AI 서버가 본문에서 뽑아 준 단어와 레벨(1~5). */
 data class ExtractedWord(val word: String, val level: Int)
+
+// 읽는 중에 변환을 기다리므로, 클라이언트(60초)보다 먼저 끝나도록 제한한다.
+private val CONVERT_TIMEOUT: Duration = Duration.ofSeconds(45)
+private const val TOO_MANY_REQUESTS = 429
+private val log = LoggerFactory.getLogger(DifficultyConverterClient::class.java)
 
 @Component
 class DifficultyConverterClient(
     private val webClient: WebClient
 ) {
+    /**
+     * AI 서버의 /convert 로 본문을 목표 난이도로 바꾼다.
+     * 일반 실패(서버 오류, 시간 초과 등)는 null, AI 서버가 호출 한도(429)로 거절하면 AiQuotaExceededException.
+     */
     fun convertDifficulty(targetLevel: Int, text: String): ConvertDifficultyResponse? {
         return try {
             webClient.post()
@@ -33,9 +45,13 @@ class DifficultyConverterClient(
                         targetLevel = (response["target_level"] as Number).toInt()
                     )
                 }
-                .block()
+                .block(CONVERT_TIMEOUT)
+        } catch (e: WebClientResponseException) {
+            if (e.statusCode.value() == TOO_MANY_REQUESTS) throw AiQuotaExceededException()
+            log.warn("AI 변환 실패 (level={}, status={})", targetLevel, e.statusCode.value())
+            null
         } catch (e: Exception) {
-            println("Error converting difficulty for level $targetLevel: ${e.message}")
+            log.warn("AI 변환 실패 (level={}): {}", targetLevel, e.javaClass.simpleName)
             null
         }
     }
