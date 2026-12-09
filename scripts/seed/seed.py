@@ -5,9 +5,10 @@
   python scripts/seed/seed.py --api https://<api-host> [--only dongbaek nalgae] [--dry-run]
 
 - 원문은 저작권이 만료된 작품이며 출처(위키문헌, PD-old-70)는 books.json 에 있다.
-- 페이지 1장을 등록할 때마다 AI 서버(레벨 1~4 변환)를 호출하므로 시간이 걸리고,
-  Gemini 무료 한도를 쓴다. 이미 같은 제목의 책이 있으면 건너뛴다.
-- 한 페이지 등록은 재시도하지 않는다(재시도하면 같은 페이지가 중복 저장될 수 있다).
+- 페이지 등록은 원문(레벨 5)만 저장하므로 AI 서버를 부르지 않는다. 쉬운 버전(레벨 1~4)은 독자가
+  처음 읽는 순간 만들어진다. 어휘 테스트 단어 추출은 책당 1회 AI를 쓴다(Gemini 무료 한도).
+  이미 같은 제목의 책이 있으면 건너뛴다.
+- 같은 페이지를 다시 등록하면 원문을 바꾸고 그 페이지의 예전 변환본은 지운다.
 """
 import argparse
 import json
@@ -20,7 +21,7 @@ import urllib.request
 HERE = pathlib.Path(__file__).parent
 PAGE_CHARS = 650          # 한 페이지 분량(문단 단위로 끊는다)
 WAKE_TIMEOUT = 150        # Render 무료 플랜이 잠들어 있을 때를 대비한 첫 요청 대기 시간
-CONVERT_TIMEOUT = 300     # 페이지당 레벨 4개 변환 시간
+REGISTER_TIMEOUT = 60     # 페이지 한 장의 원문 저장 시간
 WORDS_TIMEOUT = 150       # 책 한 권의 어휘 테스트 단어 추출 시간
 
 
@@ -59,8 +60,12 @@ def find_book_id(api, title):
 
 
 def missing_levels(api, book_id, page):
+    """등록한 페이지의 원문(레벨 5)이 읽히는지 확인한다.
+
+    쉬운 버전(1~4)은 읽는 순간 만들어지므로 여기서 읽어 보면 AI 변환(한도 소모)이 일어난다. 확인하지 않는다.
+    """
     missing = []
-    for level in range(1, 6):
+    for level in (5,):
         try:
             call("GET", f"{api}/books/{book_id}/contents?page={page}&readingLevel={level}", timeout=60)
         except urllib.error.HTTPError:
@@ -115,7 +120,7 @@ def seed_book(api, cover_base, book, dry_run):
     for number, content in enumerate(pages, start=1):
         started = time.time()
         call("POST", f"{api}/books/contents",
-             {"bookId": book_id, "page": number, "content": content}, timeout=CONVERT_TIMEOUT)
+             {"bookId": book_id, "page": number, "content": content}, timeout=REGISTER_TIMEOUT)
         gaps = missing_levels(api, book_id, number)
         note = f"  ⚠ 누락 레벨 {gaps}" if gaps else ""
         print(f"   {number}/{len(pages)} 완료 ({time.time() - started:.0f}s){note}")
