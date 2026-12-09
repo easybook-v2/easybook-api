@@ -20,6 +20,8 @@ data class LevelEstimate(val level: Int, val explanation: String)
 object WordTestPolicy {
     const val TEST_SIZE = 9
 
+    private const val ADJUSTABLE_NOTICE = "읽는 중에도 언제든 난이도를 바꿀 수 있습니다."
+
     /** 레벨별 출제 개수. 합계가 TEST_SIZE. */
     val LEVEL_QUOTA: Map<Int, Int> = mapOf(1 to 2, 2 to 2, 3 to 2, 4 to 2, 5 to 1)
 
@@ -71,12 +73,7 @@ object WordTestPolicy {
         val level = candidates.maxWith(
             compareBy<Int> { -mismatchCount(answers, it) }.thenBy { it }
         )
-        val knownCount = answers.count { it.knows }
-        return LevelEstimate(
-            level = level,
-            explanation = "${answers.size}개 단어 중 ${knownCount}개를 알고 계셔서 " +
-                "${levelName(level)}의 글이 가장 잘 맞습니다.",
-        )
+        return LevelEstimate(level = level, explanation = ADJUSTABLE_NOTICE)
     }
 
     private fun mismatchCount(answers: List<WordAnswer>, level: Int): Int =
