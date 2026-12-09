@@ -1,0 +1,29 @@
+name: Deploy to Render
+
+# main 에 머지되면 Render 배포를 시작한다.
+# Render 서비스가 Public Git 방식이라 push 웹훅이 없어서, Deploy Hook 을 직접 호출한다.
+# RENDER_DEPLOY_HOOK_URL 은 저장소 Secrets 에 등록되어 있다. (URL 을 아는 사람은 누구나 배포할 수 있으므로 로그에 찍지 않는다)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: render-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL 시크릿이 없습니다." >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          echo "Render 배포를 요청했습니다. (결과는 Render 대시보드에서 확인)"
