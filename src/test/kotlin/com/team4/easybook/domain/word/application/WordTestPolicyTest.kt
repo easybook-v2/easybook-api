@@ -1,0 +1,178 @@
+package com.team4.easybook.domain.word.application
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import kotlin.random.Random
+
+class WordTestPolicyTest {
+
+    private fun richPool(): List<LeveledWord> =
+        (1..5).flatMap { level -> (1..6).map { LeveledWord("책단어${level}번${it}", level) } }
+
+    private fun levelOf(word: String, pool: List<LeveledWord>): Int =
+        pool.first { it.word == word }.level
+
+    // ---- 단어 선택 ----
+
+    @Test
+    fun `책 단어가 충분하면 레벨별 정해진 개수만큼 책 단어에서 9개를 고른다`() {
+        val pool = richPool()
+
+        val words = WordTestPolicy.selectTestWords(pool, Random(1))
+
+        assertEquals(WordTestPolicy.TEST_SIZE, words.size)
+        assertEquals(words.size, words.toSet().size)
+        val countByLevel = words.groupingBy { levelOf(it, pool) }.eachCount()
+        assertEquals(mapOf(1 to 2, 2 to 2, 3 to 2, 4 to 2, 5 to 1), countByLevel)
+    }
+
+    @Test
+    fun `책에 없는 레벨은 공통 단어 은행으로 채워서 항상 9개를 만든다`() {
+        val pool = richPool().filter { it.level <= 2 }
+
+        val words = WordTestPolicy.selectTestWords(pool, Random(1))
+
+        assertEquals(WordTestPolicy.TEST_SIZE, words.size)
+        assertEquals(words.size, words.toSet().size)
+        val fromBank = words.mapNotNull { FallbackWordBank.levelOf(it) }
+        assertEquals(5, fromBank.size)
+        assertEquals(listOf(3, 3, 4, 4, 5), fromBank.sorted())
+    }
+
+    @Test
+    fun `책 단어가 하나도 없으면 공통 단어 은행에서만 고른다`() {
+        val words = WordTestPolicy.selectTestWords(emptyList(), Random(1))
+
+        assertEquals(WordTestPolicy.TEST_SIZE, words.size)
+        assertTrue(words.all { FallbackWordBank.levelOf(it) != null })
+    }
+
+    @Test
+    fun `책 단어가 레벨 개수보다 적으면 모자란 만큼만 은행에서 채운다`() {
+        val pool = listOf(LeveledWord("책단어", 3))
+
+        val words = WordTestPolicy.selectTestWords(pool, Random(1))
+
+        assertEquals(WordTestPolicy.TEST_SIZE, words.size)
+        assertTrue("책단어" in words)
+        assertEquals(1, words.count { it == "책단어" })
+    }
+
+    @Test
+    fun `같은 시드면 같은 단어를 같은 순서로 고른다`() {
+        val pool = richPool()
+
+        assertEquals(
+            WordTestPolicy.selectTestWords(pool, Random(42)),
+            WordTestPolicy.selectTestWords(pool, Random(42)),
+        )
+    }
+
+    @Test
+    fun `입력 목록을 바꾸지 않는다`() {
+        val pool = richPool()
+        val snapshot = pool.toList()
+
+        WordTestPolicy.selectTestWords(pool, Random(7))
+
+        assertEquals(snapshot, pool)
+    }
+
+    // ---- 레벨 판정 ----
+
+    private fun answers(vararg entries: Triple<Int, Int, Int>): List<WordAnswer> =
+        // Triple(level, askedCount, knownCount)
+        entries.flatMap { (level, asked, known) ->
+            (1..asked).map { WordAnswer("w${level}_$it", it <= known, level) }
+        }
+
+    @Test
+    fun `아무것도 모르면 레벨 1`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 0), Triple(2, 2, 0), Triple(3, 2, 0), Triple(4, 2, 0), Triple(5, 1, 0))
+        )
+
+        assertEquals(1, estimate.level)
+    }
+
+    @Test
+    fun `전부 알면 레벨 5`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 2), Triple(4, 2, 2), Triple(5, 1, 1))
+        )
+
+        assertEquals(5, estimate.level)
+    }
+
+    @Test
+    fun `쉬운 단어까지만 알면 거기까지로 판정한다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 0), Triple(4, 2, 0), Triple(5, 1, 0))
+        )
+
+        assertEquals(2, estimate.level)
+    }
+
+    @Test
+    fun `레벨별로 절반 이상 알면 통과한다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 1), Triple(3, 2, 1), Triple(4, 2, 0), Triple(5, 1, 0))
+        )
+
+        assertEquals(3, estimate.level)
+    }
+
+    @Test
+    fun `낮은 레벨에서 탈락하면 더 어려운 단어를 알아도 올리지 않는다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 0), Triple(3, 2, 0), Triple(4, 2, 2), Triple(5, 1, 1))
+        )
+
+        assertEquals(1, estimate.level)
+    }
+
+    @Test
+    fun `출제되지 않은 레벨은 건너뛴다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(3, 2, 2), Triple(5, 1, 1))
+        )
+
+        assertEquals(5, estimate.level)
+    }
+
+    @Test
+    fun `판정 설명에 레벨과 레벨 이름이 들어간다`() {
+        val estimate = WordTestPolicy.estimateLevel(
+            answers(Triple(1, 2, 2), Triple(2, 2, 2), Triple(3, 2, 0))
+        )
+
+        assertTrue(estimate.explanation.contains("레벨 2"))
+        assertTrue(estimate.explanation.contains(WordTestPolicy.levelName(2)))
+    }
+
+    @Test
+    fun `답변이 비어 있으면 거부한다`() {
+        assertThrows<IllegalArgumentException> { WordTestPolicy.estimateLevel(emptyList()) }
+    }
+
+    // ---- 공통 단어 은행 ----
+
+    @Test
+    fun `공통 단어 은행은 모든 레벨에 단어가 충분하고 서로 겹치지 않는다`() {
+        for (level in 1..5) {
+            val words = FallbackWordBank.byLevel.getValue(level)
+            assertTrue(words.size >= 4, "레벨 $level 단어가 부족합니다: ${words.size}")
+        }
+        val all = FallbackWordBank.byLevel.values.flatten()
+        assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test
+    fun `기존 프론트의 고정 단어 9개도 은행에서 레벨을 찾을 수 있다`() {
+        val legacy = listOf("한탄", "부귀", "폐단", "고뇌", "파멸", "읊조리다", "어폐", "권세", "각설하다")
+
+        assertTrue(legacy.all { FallbackWordBank.levelOf(it) != null })
+    }
+}
