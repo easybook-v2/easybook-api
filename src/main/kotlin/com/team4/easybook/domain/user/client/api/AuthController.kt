@@ -3,12 +3,14 @@ package com.team4.easybook.domain.user.client.api
 import com.team4.easybook.domain.user.application.service.AuthService
 import com.team4.easybook.domain.user.client.dto.KakaoLoginRequest
 import com.team4.easybook.domain.user.client.dto.LoginResponse
+import com.team4.easybook.domain.user.client.dto.UpdateReadingLevelRequest
 import com.team4.easybook.domain.user.client.dto.UserResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -32,4 +34,15 @@ class AuthController(
     @GetMapping("/me")
     fun me(@RequestHeader("Authorization", required = false) authorization: String?): ResponseEntity<UserResponse> =
         ResponseEntity.ok(authService.getUser(authService.requireUserId(authorization)))
+
+    @Operation(
+        summary = "내 읽기 난이도 저장",
+        description = "레벨 테스트로 정한 내 읽기 난이도(1~5)를 저장합니다. 범위 밖이면 400, 토큰이 올바르지 않으면 401 입니다.",
+    )
+    @PutMapping("/me/reading-level")
+    fun updateReadingLevel(
+        @RequestHeader("Authorization", required = false) authorization: String?,
+        @RequestBody request: UpdateReadingLevelRequest,
+    ): ResponseEntity<UserResponse> =
+        ResponseEntity.ok(authService.updateReadingLevel(authService.requireUserId(authorization), request.readingLevel))
 }

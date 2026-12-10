@@ -18,6 +18,15 @@ data class UserResponse(
 
     @Schema(description = "닉네임", example = "민수")
     val nickname: String,
+
+    @Schema(description = "레벨 테스트로 정한 내 읽기 난이도 (1~5). 아직 정하지 않았으면 null", example = "3", nullable = true)
+    val readingLevel: Int?,
+)
+
+@Schema(description = "내 읽기 난이도 저장 요청")
+data class UpdateReadingLevelRequest(
+    @Schema(description = "읽기 난이도 (1~5)", example = "3")
+    val readingLevel: Int,
 )
 
 @Schema(description = "로그인 결과")
