@@ -32,6 +32,18 @@ ai:
   # AI 호출이 실패(서버 오류, 시간 초과)한 뒤 새 변환을 쉬는 시간(초)
   failure-cooldown-seconds: ${AI_FAILURE_COOLDOWN_SECONDS:30}
 
+# 카카오 로그인 (카카오 개발자 콘솔의 REST API 키 / Client Secret). 값은 환경변수로만 넣는다.
+kakao:
+  client-id: ${KAKAO_CLIENT_ID:}
+  client-secret: ${KAKAO_CLIENT_SECRET:}
+
+auth:
+  # 로그인 토큰 서명 키 (32자 이상). 환경변수로만 넣는다.
+  jwt-secret: ${JWT_SECRET:}
+  jwt-ttl-days: ${JWT_TTL_DAYS:30}
+  # true 면 로그인하지 않은 사용자에게는 새 AI 변환을 하지 않고 원문을 준다. (이미 만들어 둔 변환본은 그대로 준다)
+  require-login-for-conversion: ${AUTH_REQUIRE_LOGIN_FOR_CONVERSION:false}
+
 # CORS 허용 origin (쉼표 구분, 패턴 가능: https://*.vercel.app)
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:*}

@@ -1,6 +1,7 @@
 package com.team4.easybook.domain.book.client.api
 
 import com.team4.easybook.domain.book.application.service.BookService
+import com.team4.easybook.domain.user.application.service.AuthService
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookContentRequest
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookRequest
 import com.team4.easybook.domain.book.client.dto.request.UpdateProgressRequest
@@ -17,7 +18,8 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/books")
 class BookController(
-    private val bookService: BookService
+    private val bookService: BookService,
+    private val authService: AuthService,
 ) {
     @Operation(summary = "책 등록", description = "새로운 책을 등록합니다.")
     @PostMapping
@@ -37,8 +39,9 @@ class BookController(
     @GetMapping("/{bookId}")
     fun getBookById(
         @Parameter(description = "책 ID", required = true) @PathVariable bookId: Long,
+        @RequestHeader("Authorization", required = false) authorization: String?,
     ): ResponseEntity<BookDetailResponse> {
-        val book = bookService.getBookById(bookId)
+        val book = bookService.getBookById(bookId, authService.userIdOrNull(authorization))
         return ResponseEntity.ok(book)
     }
 
@@ -58,16 +61,20 @@ class BookController(
     fun getBookContent(
         @Parameter(description = "책 ID", required = true) @PathVariable bookId: Long,
         @Parameter(description = "페이지 번호", required = true) @RequestParam page: Int,
-        @Parameter(description = "읽기 난이도 (1~5)", required = true) @RequestParam readingLevel: Int
+        @Parameter(description = "읽기 난이도 (1~5)", required = true) @RequestParam readingLevel: Int,
+        @RequestHeader("Authorization", required = false) authorization: String?,
     ): ResponseEntity<BookContentResponse> {
-        val content = bookService.getBookContent(bookId, page, readingLevel)
+        val content = bookService.getBookContent(bookId, page, readingLevel, authService.userIdOrNull(authorization))
         return ResponseEntity.ok(content)
     }
 
-    @Operation(summary = "진행 상황 업데이트", description = "책 읽기 진행 상황을 업데이트합니다.")
+    @Operation(summary = "진행 상황 업데이트", description = "로그인한 사용자의 책 읽기 진행 상황을 업데이트합니다. 로그인하지 않았으면 401 입니다.")
     @PutMapping("/{bookId}/progress")
-    fun updateProgress(@RequestBody request: UpdateProgressRequest): ResponseEntity<Void> {
-        bookService.updateProgress(request)
+    fun updateProgress(
+        @RequestBody request: UpdateProgressRequest,
+        @RequestHeader("Authorization", required = false) authorization: String?,
+    ): ResponseEntity<Void> {
+        bookService.updateProgress(authService.requireUserId(authorization), request)
         return ResponseEntity.ok().build()
     }
 }
