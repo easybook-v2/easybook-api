@@ -2,21 +2,19 @@ package com.team4.easybook.domain.book.application.service
 
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookContentRequest
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookRequest
-import com.team4.easybook.domain.book.client.dto.request.UpdateProgressRequest
 import com.team4.easybook.domain.book.client.dto.response.BookContentResponse
 import com.team4.easybook.domain.book.client.dto.response.BookDetailResponse
 import com.team4.easybook.domain.book.client.dto.response.BookListResponse
 import com.team4.easybook.domain.book.client.dto.response.ContentFallbackReason
 import com.team4.easybook.domain.book.domain.entity.BookContentEntity
 import com.team4.easybook.domain.book.domain.entity.BookEntity
-import com.team4.easybook.domain.book.domain.entity.BookProgressEntity
+import com.team4.easybook.domain.book.domain.ReadingLevel
 import com.team4.easybook.domain.book.domain.repository.BookContentJpaRepository
 import com.team4.easybook.domain.book.domain.repository.BookJpaRepository
 import com.team4.easybook.domain.book.domain.repository.BookProgressJpaRepository
 import com.team4.easybook.global.exception.BookContentNotFoundException
 import com.team4.easybook.global.exception.BookNotFoundException
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -75,32 +73,6 @@ class BookService(
             bookContentJpaRepository.deleteByBookIdAndPageAndReadingLevelNot(
                 request.bookId, request.page, ORIGINAL_LEVEL
             )
-        }
-    }
-
-    /**
-     * 로그인한 사용자의 진행 상황을 저장한다. 없으면 만들고, 있으면 덮어쓴다.
-     * 같은 사용자의 첫 저장 요청이 동시에 오면 한쪽이 유니크 제약에 걸리므로, 그때는 먼저 만들어진 쪽을 갱신한다.
-     * 그래서 이 함수는 트랜잭션으로 묶지 않는다. (묶으면 제약 위반 뒤에 같은 트랜잭션에서 다시 읽을 수 없다)
-     */
-    fun updateProgress(userId: Long, request: UpdateProgressRequest) {
-        val book = bookJpaRepository.findByIdOrNull(request.bookId)
-            ?: throw BookNotFoundException("ID가 ${request.bookId}인 책을 찾을 수 없습니다.")
-        require(request.readingLevel in MIN_LEVEL..ORIGINAL_LEVEL) {
-            "읽기 난이도는 ${MIN_LEVEL}~${ORIGINAL_LEVEL} 사이여야 합니다."
-        }
-        require(request.page in 1..book.totalPages) {
-            "페이지는 1~${book.totalPages} 사이여야 합니다."
-        }
-
-        val bookId = book.id!!
-        val current = bookProgressJpaRepository.findByUserIdAndBookId(userId, bookId)
-            ?: BookProgressEntity(userId = userId, bookId = bookId, page = request.page, readingLevel = request.readingLevel)
-        try {
-            bookProgressJpaRepository.save(current.copy(page = request.page, readingLevel = request.readingLevel))
-        } catch (e: DataIntegrityViolationException) {
-            val winner = bookProgressJpaRepository.findByUserIdAndBookId(userId, bookId) ?: throw e
-            bookProgressJpaRepository.save(winner.copy(page = request.page, readingLevel = request.readingLevel))
         }
     }
 
@@ -181,8 +153,7 @@ class BookService(
     )
 }
 
-private const val ORIGINAL_LEVEL = 5
-private const val MIN_LEVEL = 1
+private const val ORIGINAL_LEVEL = ReadingLevel.ORIGINAL
 
 // 한 페이지 원문의 최대 길이. 비정상적으로 큰 본문이 AI 호출을 오래 붙잡는 것을 막는다.
 private const val MAX_CONTENT_LENGTH = 20_000
