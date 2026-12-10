@@ -20,6 +20,8 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import java.util.Optional
 
+private const val USER_ID = 10L
+
 class BookServiceContentTest {
 
     private lateinit var bookRepository: BookJpaRepository
@@ -36,14 +38,71 @@ class BookServiceContentTest {
         bookRepository = mock(BookJpaRepository::class.java)
         contentRepository = mock(BookContentJpaRepository::class.java)
         conversion = mock(ContentConversionService::class.java)
-        service = BookService(bookRepository, mock(BookProgressJpaRepository::class.java), contentRepository, conversion)
+        service = serviceWith(requireLoginForConversion = false)
         `when`(bookRepository.findById(1L)).thenReturn(Optional.of(book))
         `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 5)).thenReturn(original)
     }
 
+    private fun serviceWith(requireLoginForConversion: Boolean) = BookService(
+        bookRepository,
+        mock(BookProgressJpaRepository::class.java),
+        contentRepository,
+        conversion,
+        requireLoginForConversion,
+    )
+
+    @Test
+    fun `로그인이 필요하도록 설정하면 로그인하지 않은 사용자에게는 새로 변환하지 않고 원문을 준다`() {
+        service = serviceWith(requireLoginForConversion = true)
+        `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 3)).thenReturn(null)
+
+        val response = service.getBookContent(1L, 2, 3, userId = null)
+
+        assertEquals("원문", response.content)
+        assertEquals(5, response.readingLevel)
+        assertEquals(3, response.requestedLevel)
+        assertEquals(ContentFallbackReason.LOGIN_REQUIRED, response.fallbackReason)
+        verify(conversion, never()).convert(original, 3)
+    }
+
+    @Test
+    fun `로그인이 필요하도록 설정해도 이미 만들어 둔 변환본은 로그인 없이 준다`() {
+        service = serviceWith(requireLoginForConversion = true)
+        `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 2)).thenReturn(easy)
+
+        val response = service.getBookContent(1L, 2, 2, userId = null)
+
+        assertEquals("쉬운 글", response.content)
+        assertNull(response.fallbackReason)
+    }
+
+    @Test
+    fun `로그인이 필요하도록 설정해도 로그인한 사용자는 새로 변환할 수 있다`() {
+        service = serviceWith(requireLoginForConversion = true)
+        `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 3)).thenReturn(null)
+        val made = BookContentEntity(id = 7L, bookId = 1L, page = 2, readingLevel = 3, content = "새로 만든 글")
+        `when`(conversion.convert(original, 3)).thenReturn(ConversionOutcome.Converted(made))
+
+        val response = service.getBookContent(1L, 2, 3, userId = USER_ID)
+
+        assertEquals("새로 만든 글", response.content)
+        assertNull(response.fallbackReason)
+    }
+
+    @Test
+    fun `로그인이 필요하지 않게 설정하면 로그인하지 않아도 새로 변환한다`() {
+        `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 3)).thenReturn(null)
+        val made = BookContentEntity(id = 7L, bookId = 1L, page = 2, readingLevel = 3, content = "새로 만든 글")
+        `when`(conversion.convert(original, 3)).thenReturn(ConversionOutcome.Converted(made))
+
+        val response = service.getBookContent(1L, 2, 3, userId = null)
+
+        assertEquals("새로 만든 글", response.content)
+    }
+
     @Test
     fun `원문을 요청하면 변환 없이 원문을 돌려준다`() {
-        val response = service.getBookContent(1L, 2, 5)
+        val response = service.getBookContent(1L, 2, 5, userId = null)
 
         assertEquals("원문", response.content)
         assertEquals(5, response.readingLevel)
@@ -56,7 +115,7 @@ class BookServiceContentTest {
     fun `저장된 변환본이 있으면 변환하지 않고 돌려준다`() {
         `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 2)).thenReturn(easy)
 
-        val response = service.getBookContent(1L, 2, 2)
+        val response = service.getBookContent(1L, 2, 2, userId = null)
 
         assertEquals("쉬운 글", response.content)
         assertEquals(2, response.readingLevel)
@@ -71,7 +130,7 @@ class BookServiceContentTest {
         val made = BookContentEntity(id = 7L, bookId = 1L, page = 2, readingLevel = 3, content = "새로 만든 글")
         `when`(conversion.convert(original, 3)).thenReturn(ConversionOutcome.Converted(made))
 
-        val response = service.getBookContent(1L, 2, 3)
+        val response = service.getBookContent(1L, 2, 3, userId = null)
 
         assertEquals("새로 만든 글", response.content)
         assertEquals(3, response.readingLevel)
@@ -84,7 +143,7 @@ class BookServiceContentTest {
         `when`(conversion.convert(original, 1))
             .thenReturn(ConversionOutcome.Fallback(ContentFallbackReason.DAILY_LIMIT))
 
-        val response = service.getBookContent(1L, 2, 1)
+        val response = service.getBookContent(1L, 2, 1, userId = null)
 
         assertEquals("원문", response.content)
         assertEquals(5, response.readingLevel)
@@ -97,14 +156,14 @@ class BookServiceContentTest {
         `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 9, 5)).thenReturn(null)
         `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 9, 2)).thenReturn(null)
 
-        assertThrows<BookContentNotFoundException> { service.getBookContent(1L, 9, 2) }
+        assertThrows<BookContentNotFoundException> { service.getBookContent(1L, 9, 2, userId = null) }
     }
 
     @Test
     fun `범위를 벗어난 난이도는 변환하지 않고 찾을 수 없다고 한다`() {
         `when`(contentRepository.findByBookIdAndPageAndReadingLevel(1L, 2, 9)).thenReturn(null)
 
-        assertThrows<BookContentNotFoundException> { service.getBookContent(1L, 2, 9) }
+        assertThrows<BookContentNotFoundException> { service.getBookContent(1L, 2, 9, userId = null) }
         verify(conversion, never()).convert(original, 9)
     }
 

@@ -10,4 +10,7 @@ enum class ContentFallbackReason {
 
     /** AI 서버 오류나 시간 초과로 변환하지 못했다. */
     AI_UNAVAILABLE,
+
+    /** 로그인하지 않아서 새 변환을 하지 않았다. 이미 만들어 둔 변환본이 있으면 로그인 없이도 준다. */
+    LOGIN_REQUIRED,
 }
