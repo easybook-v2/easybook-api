@@ -113,6 +113,44 @@ class AuthIntegrationTest {
         mockMvc.perform(get("/auth/me").header("Authorization", "Bearer garbage")).andExpect(status().isUnauthorized)
     }
 
+    private fun putReadingLevel(authorization: String?, level: Int) =
+        mockMvc.perform(
+            put("/auth/me/reading-level")
+                .also { request -> authorization?.let { request.header("Authorization", it) } }
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(mapOf("readingLevel" to level)))
+        )
+
+    @Test
+    fun `내 읽기 난이도를 저장하면 내 정보와 다시 로그인한 응답에 나오고 사용자마다 따로다`() {
+        val minsu = loginAs(1001L, "민수")
+        val yuna = loginAs(1002L, "유나")
+
+        mockMvc.perform(get("/auth/me").header("Authorization", minsu)).andExpect(jsonPath("$.readingLevel").isEmpty)
+
+        putReadingLevel(minsu, 2).andExpect(status().isOk).andExpect(jsonPath("$.readingLevel").value(2))
+        putReadingLevel(minsu, 3).andExpect(status().isOk)
+
+        mockMvc.perform(get("/auth/me").header("Authorization", minsu)).andExpect(jsonPath("$.readingLevel").value(3))
+        mockMvc.perform(get("/auth/me").header("Authorization", yuna)).andExpect(jsonPath("$.readingLevel").isEmpty)
+
+        // 다시 로그인해도 닉네임 갱신이 난이도를 지우지 않는다
+        loginAs(1001L, "민수")
+        mockMvc.perform(get("/auth/me").header("Authorization", minsu)).andExpect(jsonPath("$.readingLevel").value(3))
+    }
+
+    @Test
+    fun `읽기 난이도는 1에서 5 사이만 저장되고 로그인하지 않으면 401 이다`() {
+        val token = loginAs(1001L, "민수")
+
+        putReadingLevel(token, 0).andExpect(status().isBadRequest)
+        putReadingLevel(token, 6).andExpect(status().isBadRequest)
+        putReadingLevel(null, 3).andExpect(status().isUnauthorized)
+        putReadingLevel("Bearer garbage", 3).andExpect(status().isUnauthorized)
+
+        mockMvc.perform(get("/auth/me").header("Authorization", token)).andExpect(jsonPath("$.readingLevel").isEmpty)
+    }
+
     @Test
     fun `같은 카카오 계정으로 다시 로그인하면 같은 사용자다`() {
         loginAs(1001L, "민수")

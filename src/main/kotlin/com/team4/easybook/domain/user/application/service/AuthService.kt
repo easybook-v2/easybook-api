@@ -1,5 +1,6 @@
 package com.team4.easybook.domain.user.application.service
 
+import com.team4.easybook.domain.book.domain.ReadingLevel
 import com.team4.easybook.domain.user.client.dto.LoginResponse
 import com.team4.easybook.domain.user.client.dto.UserResponse
 import com.team4.easybook.domain.user.domain.entity.UserEntity
@@ -58,6 +59,16 @@ class AuthService(
     fun getUser(userId: Long): UserResponse =
         (userRepository.findByIdOrNull(userId) ?: throw UnauthorizedException()).toResponse()
 
+    /** 내 읽기 난이도를 저장한다. 범위(1~5) 밖이면 IllegalArgumentException(400). */
+    fun updateReadingLevel(userId: Long, readingLevel: Int): UserResponse {
+        require(readingLevel in ReadingLevel.MIN..ReadingLevel.ORIGINAL) {
+            "읽기 난이도는 ${ReadingLevel.MIN}~${ReadingLevel.ORIGINAL} 사이여야 합니다."
+        }
+        val user = userRepository.findByIdOrNull(userId) ?: throw UnauthorizedException()
+        val saved = if (user.readingLevel == readingLevel) user else userRepository.save(user.copy(readingLevel = readingLevel))
+        return saved.toResponse()
+    }
+
     // 같은 사람이 동시에 처음 로그인하면 unique 제약에 걸릴 수 있어, 그때는 먼저 만들어진 사용자를 쓴다.
     private fun createUser(kakaoId: Long, nickname: String): UserEntity =
         try {
@@ -66,5 +77,5 @@ class AuthService(
             userRepository.findByKakaoId(kakaoId) ?: throw e
         }
 
-    private fun UserEntity.toResponse() = UserResponse(id = id!!, nickname = username)
+    private fun UserEntity.toResponse() = UserResponse(id = id!!, nickname = username, readingLevel = readingLevel)
 }
