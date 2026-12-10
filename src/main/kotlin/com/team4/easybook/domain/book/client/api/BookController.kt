@@ -1,13 +1,16 @@
 package com.team4.easybook.domain.book.client.api
 
 import com.team4.easybook.domain.book.application.service.BookService
+import com.team4.easybook.domain.book.application.service.ReadingHistoryService
 import com.team4.easybook.domain.user.application.service.AuthService
+import com.team4.easybook.domain.book.client.dto.request.ImportReadingHistoryRequest
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookContentRequest
 import com.team4.easybook.domain.book.client.dto.request.RegisterBookRequest
 import com.team4.easybook.domain.book.client.dto.request.UpdateProgressRequest
 import com.team4.easybook.domain.book.client.dto.response.BookContentResponse
 import com.team4.easybook.domain.book.client.dto.response.BookDetailResponse
 import com.team4.easybook.domain.book.client.dto.response.BookListResponse
+import com.team4.easybook.domain.book.client.dto.response.ReadingHistoryResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/books")
 class BookController(
     private val bookService: BookService,
+    private val readingHistoryService: ReadingHistoryService,
     private val authService: AuthService,
 ) {
     @Operation(summary = "책 등록", description = "새로운 책을 등록합니다.")
@@ -68,13 +72,37 @@ class BookController(
         return ResponseEntity.ok(content)
     }
 
-    @Operation(summary = "진행 상황 업데이트", description = "로그인한 사용자의 책 읽기 진행 상황을 업데이트합니다. 로그인하지 않았으면 401 입니다.")
+    @Operation(
+        summary = "진행 상황 업데이트",
+        description = "로그인한 사용자의 책 읽기 진행 상황을 저장합니다. 처음 저장한 시각이 읽기 시작한 날이 되고, " +
+            "finished=true 로 처음 보낸 시각이 다 읽은 날이 됩니다. 로그인하지 않았으면 401 입니다."
+    )
     @PutMapping("/{bookId}/progress")
     fun updateProgress(
         @RequestBody request: UpdateProgressRequest,
         @RequestHeader("Authorization", required = false) authorization: String?,
     ): ResponseEntity<Void> {
-        bookService.updateProgress(authService.requireUserId(authorization), request)
+        readingHistoryService.updateProgress(authService.requireUserId(authorization), request)
+        return ResponseEntity.ok().build()
+    }
+
+    @Operation(summary = "읽은 기록 조회", description = "로그인한 사용자가 읽기 시작한 책을 최근 순으로 돌려줍니다. 로그인하지 않았으면 401 입니다.")
+    @GetMapping("/reading-history")
+    fun getReadingHistory(
+        @RequestHeader("Authorization", required = false) authorization: String?,
+    ): ResponseEntity<List<ReadingHistoryResponse>> =
+        ResponseEntity.ok(readingHistoryService.getReadingHistory(authService.requireUserId(authorization)))
+
+    @Operation(
+        summary = "브라우저에 남은 읽은 기록 가져오기",
+        description = "로그인하기 전에 브라우저에 쌓인 읽은 기록을 서버 기록에 합칩니다. 한 번에 200개까지, 로그인하지 않았으면 401 입니다."
+    )
+    @PostMapping("/reading-history/import")
+    fun importReadingHistory(
+        @RequestBody request: ImportReadingHistoryRequest,
+        @RequestHeader("Authorization", required = false) authorization: String?,
+    ): ResponseEntity<Void> {
+        readingHistoryService.importReadingHistory(authService.requireUserId(authorization), request)
         return ResponseEntity.ok().build()
     }
 }

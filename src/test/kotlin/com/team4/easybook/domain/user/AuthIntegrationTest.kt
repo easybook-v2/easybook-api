@@ -149,6 +149,71 @@ class AuthIntegrationTest {
     }
 
     @Test
+    fun `읽은 기록은 로그인해야 보이고 사용자마다 따로 쌓인다`() {
+        val minsu = loginAs(1001L, "민수")
+        val yuna = loginAs(1002L, "유나")
+
+        mockMvc.perform(get("/books/reading-history")).andExpect(status().isUnauthorized)
+
+        updateProgress(minsu, page = 1, level = 3)
+        updateProgress(minsu, page = 3, level = 3)
+        updateProgress(minsu, page = 2, level = 3)
+
+        mockMvc.perform(get("/books/reading-history").header("Authorization", minsu))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].bookId").value(bookId))
+            .andExpect(jsonPath("$[0].lastPage").value(3))
+            .andExpect(jsonPath("$[0].finishedAt").isEmpty)
+            .andExpect(jsonPath("$[0].startedAt").isNotEmpty)
+        mockMvc.perform(get("/books/reading-history").header("Authorization", yuna))
+            .andExpect(jsonPath("$.length()").value(0))
+    }
+
+    @Test
+    fun `마지막 쪽까지 읽었다고 알리면 다 읽은 날이 남는다`() {
+        val token = loginAs(1001L, "민수")
+        val body = objectMapper.writeValueAsString(
+            mapOf("bookId" to bookId, "page" to 3, "readingLevel" to 5, "finished" to true)
+        )
+
+        mockMvc.perform(
+            put("/books/$bookId/progress").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(body)
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/books/reading-history").header("Authorization", token))
+            .andExpect(jsonPath("$[0].lastPage").value(3))
+            .andExpect(jsonPath("$[0].finishedAt").isNotEmpty)
+    }
+
+    @Test
+    fun `브라우저에 남은 기록을 가져오면 서버 기록에 합쳐진다`() {
+        val token = loginAs(1001L, "민수")
+        val body = objectMapper.writeValueAsString(
+            mapOf(
+                "records" to listOf(
+                    mapOf("bookId" to bookId, "startedAt" to "2026-12-01T01:00:00Z", "finishedAt" to "2026-12-02T01:00:00Z", "lastPage" to 3),
+                    mapOf("bookId" to 9999, "startedAt" to "2026-12-01T01:00:00Z"),
+                )
+            )
+        )
+
+        mockMvc.perform(post("/books/reading-history/import").contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isUnauthorized)
+        mockMvc.perform(
+            post("/books/reading-history/import").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(body)
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/books/reading-history").header("Authorization", token))
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].startedAt").value("2026-12-01T01:00:00Z"))
+            .andExpect(jsonPath("$[0].finishedAt").value("2026-12-02T01:00:00Z"))
+            .andExpect(jsonPath("$[0].lastPage").value(3))
+    }
+
+    @Test
     fun `로그인하지 않으면 새 변환 대신 원문을 받고 AI 를 부르지 않는다`() {
         mockMvc.perform(get("/books/$bookId/contents").param("page", "1").param("readingLevel", "2"))
             .andExpect(status().isOk)
